@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Daily Planner"/>
+<meta name="theme-color" content="#0f0f0f"/>
+<title>Daily Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f0f0f;
+  --bg2:#1a1a1a;
+  --bg3:#242424;
+  --border:#2e2e2e;
+  --text:#f0f0f0;
+  --text2:#888;
+  --text3:#555;
+  --purple:#a594f9;
+  --purple-dim:#2a2440;
+  --blue:#60a5fa;
+  --blue-dim:#1a2840;
+  --coral:#f87171;
+  --coral-dim:#2d1a1a;
+  --amber:#fbbf24;
+  --amber-dim:#2a2010;
+  --teal:#34d399;
+  --teal-dim:#0d2a20;
+  --pink:#f472b6;
+  --pink-dim:#2d1428;
+  --gray:#666;
+  --gray-dim:#1e1e1e;
+  --radius:12px;
+  --radius-sm:8px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+body{display:flex;flex-direction:column;max-width:480px;margin:0 auto;min-height:100dvh}
+
+/* Header */
+.header{padding:20px 20px 0;flex-shrink:0}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.date-info{}
+.date-small{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:0.05em;margin-bottom:2px}
+.date-big{font-size:26px;font-weight:500;color:var(--text);line-height:1.1}
+.remind-btn{background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;font-size:12px;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px;margin-top:4px}
+.remind-btn:hover{border-color:var(--purple);color:var(--purple)}
+.prog-wrap{background:var(--bg3);height:3px;border-radius:3px;overflow:hidden;margin-bottom:6px}
+.prog-bar{height:3px;background:var(--purple);border-radius:3px;transition:width 0.5s ease}
+.prog-label{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:16px}
+
+/* Tabs */
+.tabs{display:flex;padding:0 20px;border-bottom:0.5px solid var(--border);flex-shrink:0}
+.tab{flex:1;padding:12px 0;font-size:13px;font-weight:500;color:var(--text3);background:none;border:none;border-bottom:1.5px solid transparent;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:0.01em;transition:all 0.15s}
+.tab.active{color:var(--purple);border-bottom-color:var(--purple)}
+
+/* Views */
+.views{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.view{display:none;padding:16px 20px 100px}
+.view.active{display:block}
+
+/* Non-negotiables */
+.nn-wrap{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:16px}
+.nn-label{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;font-family:'DM Mono',monospace;margin-bottom:10px}
+.nn-grid{display:flex;flex-wrap:wrap;gap:6px}
+.nn-item{display:flex;align-items:center;gap:5px;background:var(--bg3);border:0.5px solid var(--border);border-radius:20px;padding:6px 12px;cursor:pointer;font-size:12px;color:var(--text2);transition:all 0.2s;user-select:none}
+.nn-item.done{background:var(--purple-dim);border-color:var(--purple);color:var(--purple)}
+.nn-icon{font-size:13px}
+
+/* Schedule blocks */
+.block-row{display:flex;gap:10px;margin-bottom:6px;align-items:stretch}
+.block-time-col{width:46px;flex-shrink:0;text-align:right;padding-top:11px}
+.block-time-text{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;line-height:1.3}
+.block-stripe{width:2px;border-radius:2px;flex-shrink:0}
+.block-card{flex:1;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all 0.15s}
+.block-card:hover{border-color:var(--border);background:var(--bg3)}
+.block-card.done-card{opacity:0.45}
+.block-card.done-card .block-name{text-decoration:line-through;color:var(--text3)}
+.block-info{flex:1;min-width:0}
+.block-name{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.block-meta{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px}
+.check-circle{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;font-size:12px;color:transparent}
+.check-circle.checked{background:var(--purple);border-color:var(--purple);color:#fff}
+
+.add-block-btn{width:100%;margin-top:10px;padding:11px;background:none;border:0.5px dashed var(--border);border-radius:var(--radius-sm);font-size:13px;color:var(--text3);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.15s}
+.add-block-btn:hover{border-color:var(--purple);color:var(--purple)}
+
+/* Stripe colors */
+.s-purple{background:var(--purple)}
+.s-blue{background:var(--blue)}
+.s-coral{background:var(--coral)}
+.s-amber{background:var(--amber)}
+.s-teal{background:var(--teal)}
+.s-pink{background:var(--pink)}
+.s-gray{background:var(--gray)}
+
+/* Todo */
+.todo-section-label{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;font-family:'DM Mono',monospace;margin-bottom:10px}
+.todo-item{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-sm);margin-bottom:6px;cursor:grab;user-select:none;transition:all 0.15s}
+.todo-item:active{cursor:grabbing}
+.todo-item.dragging{opacity:0.3;border-style:dashed}
+.todo-item.drag-over{border-color:var(--purple);background:var(--purple-dim)}
+.todo-item.done-todo .todo-text{text-decoration:line-through;color:var(--text3)}
+.drag-handle{color:var(--text3);font-size:16px;flex-shrink:0}
+.todo-text{flex:1;font-size:13px;color:var(--text);line-height:1.4}
+.todo-check{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;color:transparent;transition:all 0.2s}
+.todo-check.checked{background:var(--purple);border-color:var(--purple);color:#fff}
+.todo-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:2px;flex-shrink:0;transition:color 0.15s}
+.todo-del:hover{color:var(--coral)}
+.add-todo-row{display:flex;gap:8px;margin-top:10px}
+.add-todo-input{flex:1;padding:10px 12px;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.15s}
+.add-todo-input:focus{border-color:var(--purple)}
+.add-todo-input::placeholder{color:var(--text3)}
+.add-todo-btn{padding:10px 14px;background:var(--purple);border:none;border-radius:var(--radius-sm);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:opacity 0.15s}
+.add-todo-btn:hover{opacity:0.85}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:100;display:flex;align-items:flex-end;backdrop-filter:blur(4px)}
+.modal{background:var(--bg2);border-radius:var(--radius) var(--radius) 0 0;border:0.5px solid var(--border);padding:20px;width:100%;max-height:90dvh;overflow-y:auto;animation:slideUp 0.25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-title{font-size:16px;font-weight:500;color:var(--text);margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--text2);font-size:20px;padding:0}
+.form-label{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;font-family:'DM Mono',monospace;margin-bottom:6px;display:block}
+.form-input{width:100%;padding:10px 12px;background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;margin-bottom:14px;transition:border-color 0.15s;-webkit-appearance:none}
+.form-input:focus{border-color:var(--purple)}
+.form-input::placeholder{color:var(--text3)}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-row-2 .form-input{margin-bottom:0}
+.form-row-2-wrap{margin-bottom:14px}
+.cat-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.cat-btn{padding:6px 12px;border-radius:20px;border:0.5px solid var(--border);background:none;font-size:12px;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.cat-btn.active{border-color:var(--purple);background:var(--purple-dim);color:var(--purple)}
+.modal-actions{display:flex;gap:8px;margin-top:4px}
+.btn-save{flex:1;padding:12px;background:var(--purple);border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:500;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.15s}
+.btn-save:hover{opacity:0.85}
+.btn-delete{padding:12px 16px;background:none;border:0.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--coral);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.btn-delete:hover{border-color:var(--coral);background:var(--coral-dim)}
+.btn-cancel{padding:12px 16px;background:none;border:0.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* Reminder toast */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--bg2);border:0.5px solid var(--purple);border-radius:var(--radius);padding:14px 18px;z-index:200;min-width:280px;max-width:340px;animation:fadeIn 0.3s ease;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+@keyframes fadeIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.toast-title{font-size:13px;font-weight:500;color:var(--purple);margin-bottom:4px}
+.toast-sub{font-size:12px;color:var(--text2)}
+.toast-dismiss{position:absolute;top:10px;right:12px;background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px}
+
+/* Empty state */
+.empty{text-align:center;padding:40px 20px;color:var(--text3);font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="date-info">
+      <div class="date-small" id="date-small"></div>
+      <div class="date-big" id="date-big">Today</div>
+    </div>
+    <button class="remind-btn" onclick="requestNotifPermission()">&#128276; Reminders</button>
+  </div>
+  <div class="prog-wrap"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+  <div class="prog-label" id="prog-label">0 of 0 complete</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('schedule',this)">Schedule</button>
+  <button class="tab" onclick="switchTab('todo',this)">To-do list</button>
+</div>
+
+<div class="views">
+  <div class="view active" id="view-schedule">
+    <div class="nn-wrap">
+      <div class="nn-label">Non-negotiables</div>
+      <div class="nn-grid" id="nn-grid"></div>
+    </div>
+    <div id="block-list"></div>
+    <button class="add-block-btn" onclick="openModal()">+ Add time block</button>
+  </div>
+
+  <div class="view" id="view-todo">
+    <div class="todo-section-label">Priority order &mdash; drag to reorder</div>
+    <div id="todo-list"></div>
+    <div class="add-todo-row">
+      <input class="add-todo-input" id="todo-input" placeholder="Add a task..." onkeydown="if(event.key==='Enter')addTodo()"/>
+      <button class="add-todo-btn" onclick="addTodo()">+</button>
+    </div>
+  </div>
+</div>
+
+<!-- Block Modal -->
+<div class="modal-overlay" id="block-modal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-heading">Add time block</span>
+      <button class="modal-close" onclick="closeModal()">&#215;</button>
+    </div>
+    <label class="form-label">Task name</label>
+    <input class="form-input" id="b-name" placeholder="e.g. World Gym edit"/>
+    <div class="form-row-2-wrap">
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">Start</label>
+          <input class="form-input" type="time" id="b-start"/>
+        </div>
+        <div>
+          <label class="form-label">End</label>
+          <input class="form-input" type="time" id="b-end"/>
+        </div>
+      </div>
+    </div>
+    <label class="form-label">Category</label>
+    <div class="cat-wrap" id="cat-wrap">
+      <button class="cat-btn active" data-cat="work" onclick="pickCat(this)">Work</button>
+      <button class="cat-btn" data-cat="non-neg" onclick="pickCat(this)">Non-negotiable</button>
+      <button class="cat-btn" data-cat="personal" onclick="pickCat(this)">Personal</button>
+      <button class="cat-btn" data-cat="social" onclick="pickCat(this)">Social</button>
+      <button class="cat-btn" data-cat="planning" onclick="pickCat(this)">Planning</button>
+    </div>
+    <label class="form-label">Reminder time (optional)</label>
+    <input class="form-input" type="time" id="b-reminder"/>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-delete" id="btn-delete" style="display:none" onclick="deleteBlock()">Delete</button>
+      <button class="btn-save" onclick="saveBlock()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CAT_STRIPE={work:'s-blue','non-neg':'s-purple',personal:'s-coral',social:'s-pink',planning:'s-teal',other:'s-gray'};
+
+const NN_DEFAULTS=[
+  {key:'workout',label:'Workout',icon:'&#127947;'},
+  {key:'prayer',label:'Prayer',icon:'&#128591;'},
+  {key:'meditation',label:'Meditation',icon:'&#129504;'},
+  {key:'reading',label:'Reading',icon:'&#128214;'},
+  {key:'journalling',label:'Journalling',icon:'&#9997;'}
+];
+
+let blocks=[];
+let todos=[];
+let nnDone={workout:false,prayer:false,meditation:false,reading:false,journalling:false};
+let editingId=null;
+let selectedCat='work';
+let dragSrc=null;
+let remTimers=[];
+
+function initDate(){
+  const d=new Date();
+  document.getElementById('date-small').textContent=`${DAYS[d.getDay()]} · ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+}
+
+function fmtTime(t){
+  let[h,m]=t.split(':').map(Number);
+  const over=h>=24;
+  if(over)h-=24;
+  const ap=h>=12?'pm':'am';
+  const h12=h%12||12;
+  return `${h12}:${String(m).padStart(2,'0')}${ap}${over?' +1':'' }`;
+}
+
+function durStr(s,e){
+  let[sh,sm]=s.split(':').map(Number);
+  let[eh,em]=e.split(':').map(Number);
+  let diff=(eh*60+em)-(sh*60+sm);
+  if(diff<=0)return '';
+  if(diff<60)return `${diff}m`;
+  const h=Math.floor(diff/60),m=diff%60;
+  return m?`${h}h ${m}m`:`${h}h`;
+}
+
+function sortedBlocks(){
+  return [...blocks].sort((a,b)=>{
+    const[ah,am]=a.start.split(':').map(Number);
+    const[bh,bm]=b.start.split(':').map(Number);
+    return(ah*60+am)-(bh*60+bm);
+  });
+}
+
+function renderNN(){
+  document.getElementById('nn-grid').innerHTML=NN_DEFAULTS.map(n=>`
+    <div class="nn-item${nnDone[n.key]?' done':''}" onclick="toggleNN('${n.key}')">
+      <span class="nn-icon">${n.icon}</span>
+      <span>${n.label}</span>
+      ${nnDone[n.key]?'<span style="font-size:11px">&#10003;</span>':''}
+    </div>`).join('');
+}
+
+function toggleNN(k){nnDone[k]=!nnDone[k];renderNN();updateProg();}
+
+function renderBlocks(){
+  const el=document.getElementById('block-list');
+  const sb=sortedBlocks();
+  if(!sb.length){el.innerHTML='<div class="empty">No blocks yet.<br>Tap below to add your first one.</div>';return;}
+  el.innerHTML=sb.map(b=>`
+    <div class="block-row">
+      <div class="block-time-col"><div class="block-time-text">${fmtTime(b.start)}</div></div>
+      <div class="block-stripe ${CAT_STRIPE[b.cat]||'s-gray'}"></div>
+      <div class="block-card${b.done?' done-card':''}" onclick="openModal('${b.id}')">
+        <div class="block-info">
+          <div class="block-name">${b.name}</div>
+          <div class="block-meta">${fmtTime(b.start)} &ndash; ${fmtTime(b.end)} &middot; ${durStr(b.start,b.end)}</div>
+        </div>
+        <button class="check-circle${b.done?' checked':''}" onclick="event.stopPropagation();toggleBlock('${b.id}')" aria-label="Complete">&#10003;</button>
+      </div>
+    </div>`).join('');
+  updateProg();
+}
+
+function toggleBlock(id){
+  const b=blocks.find(x=>x.id===id);
+  if(b){b.done=!b.done;renderBlocks();}
+}
+
+function updateProg(){
+  const nnTotal=Object.keys(nnDone).length;
+  const nnDoneCount=Object.values(nnDone).filter(Boolean).length;
+  const blkTotal=blocks.length;
+  const blkDone=blocks.filter(b=>b.done).length;
+  const total=nnTotal+blkTotal;
+  const done=nnDoneCount+blkDone;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-label').textContent=`${done} of ${total} complete &middot; ${pct}%`;
+}
+
+function openModal(id){
+  editingId=id||null;
+  const b=editingId?blocks.find(x=>x.id===editingId):null;
+  document.getElementById('modal-heading').textContent=b?'Edit time block':'Add time block';
+  document.getElementById('b-name').value=b?b.name:'';
+  document.getElementById('b-reminder').value=b&&b.reminder?b.reminder:'';
+  document.getElementById('btn-delete').style.display=b?'block':'none';
+  let s=b?b.start:'',e=b?b.end:'';
+  if(s&&parseInt(s)>=24){const[h,m]=s.split(':');s=`${String(parseInt(h)-24).padStart(2,'0')}:${m}`;}
+  if(e&&parseInt(e)>=24){const[h,m]=e.split(':');e=`${String(parseInt(e)-24).padStart(2,'0')}:${m}`;}
+  document.getElementById('b-start').value=s;
+  document.getElementById('b-end').value=e;
+  selectedCat=b?b.cat:'work';
+  document.querySelectorAll('.cat-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.cat===selectedCat));
+  document.getElementById('block-modal').style.display='flex';
+}
+
+function closeModal(){document.getElementById('block-modal').style.display='none';}
+
+function pickCat(el){
+  selectedCat=el.dataset.cat;
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function saveBlock(){
+  const name=document.getElementById('b-name').value.trim();
+  let sv=document.getElementById('b-start').value;
+  let ev=document.getElementById('b-end').value;
+  const rem=document.getElementById('b-reminder').value;
+  if(!name||!sv||!ev)return;
+  let[sh,sm]=sv.split(':').map(Number);
+  let[eh,em]=ev.split(':').map(Number);
+  if(eh*60+em<=sh*60+sm){eh+=24;ev=`${String(eh).padStart(2,'0')}:${String(em).padStart(2,'0')}`;}
+  if(editingId){
+    const b=blocks.find(x=>x.id===editingId);
+    if(b){b.name=name;b.start=sv;b.end=ev;b.cat=selectedCat;b.reminder=rem;}
+  }else{
+    blocks.push({id:'b'+Date.now(),name,start:sv,end:ev,cat:selectedCat,done:false,reminder:rem});
+  }
+  closeModal();renderBlocks();scheduleReminders();
+}
+
+function deleteBlock(){
+  if(!editingId)return;
+  blocks=blocks.filter(x=>x.id!==editingId);
+  closeModal();renderBlocks();
+}
+
+function renderTodos(){
+  const el=document.getElementById('todo-list');
+  if(!todos.length){el.innerHTML='<div class="empty">No tasks yet.<br>Add one below.</div>';return;}
+  el.innerHTML=todos.map((t,i)=>`
+    <div class="todo-item${t.done?' done-todo':''}" draggable="true" data-i="${i}"
+      ondragstart="dStart(event,${i})" ondragover="dOver(event,${i})" ondrop="dDrop(event,${i})" ondragleave="dLeave(event)">
+      <span class="drag-handle">&#8942;&#8942;</span>
+      <span class="todo-text">${t.text}</span>
+      <button class="todo-check${t.done?' checked':''}" onclick="toggleTodo(${i})" aria-label="Complete">&#10003;</button>
+      <button class="todo-del" onclick="deleteTodo(${i})" aria-label="Delete">&#215;</button>
+    </div>`).join('');
+}
+
+function addTodo(){
+  const inp=document.getElementById('todo-input');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  todos.push({text:txt,done:false});
+  inp.value='';
+  renderTodos();
+}
+
+function toggleTodo(i){todos[i].done=!todos[i].done;renderTodos();}
+function deleteTodo(i){todos.splice(i,1);renderTodos();}
+
+function dStart(e,i){dragSrc=i;setTimeout(()=>{const el=document.querySelector(`[data-i="${i}"]`);if(el)el.classList.add('dragging');},0);}
+function dOver(e,i){e.preventDefault();document.querySelectorAll('.todo-item').forEach(el=>el.classList.remove('drag-over'));const el=document.querySelector(`[data-i="${i}"]`);if(el)el.classList.add('drag-over');}
+function dLeave(e){e.currentTarget.classList.remove('drag-over');}
+function dDrop(e,i){
+  e.preventDefault();
+  if(dragSrc===null||dragSrc===i)return;
+  const moved=todos.splice(dragSrc,1)[0];
+  todos.splice(i,0,moved);
+  dragSrc=null;
+  document.querySelectorAll('.todo-item').forEach(el=>{el.classList.remove('drag-over');el.classList.remove('dragging');});
+  renderTodos();
+}
+
+function switchTab(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('view-'+tab).classList.add('active');
+}
+
+function showToast(title,sub){
+  const existing=document.querySelector('.toast');
+  if(existing)existing.remove();
+  const t=document.createElement('div');
+  t.className='toast';
+  t.innerHTML=`<div class="toast-title">${title}</div><div class="toast-sub">${sub}</div><button class="toast-dismiss" onclick="this.parentElement.remove()">&#215;</button>`;
+  document.body.appendChild(t);
+  setTimeout(()=>{if(t.parentElement)t.remove();},6000);
+}
+
+function scheduleReminders(){
+  remTimers.forEach(t=>clearTimeout(t));
+  remTimers=[];
+  const now=new Date();
+  blocks.forEach(b=>{
+    if(!b.reminder)return;
+    const[h,m]=b.reminder.split(':').map(Number);
+    const remTime=new Date(now);
+    remTime.setHours(h,m,0,0);
+    const diff=remTime-now;
+    if(diff>0){
+      remTimers.push(setTimeout(()=>{
+        showToast(`Upcoming: ${b.name}`,`Starting at ${fmtTime(b.start)}`);
+        if(Notification&&Notification.permission==='granted'){
+          new Notification(`Daily Planner`,{body:`${b.name} starts at ${fmtTime(b.start)}`});
+        }
+      },diff));
+    }
+  });
+}
+
+function requestNotifPermission(){
+  if(!('Notification'in window)){showToast('Reminders','In-app reminders are active. Browser notifications not supported on this device.');return;}
+  if(Notification.permission==='granted'){showToast('Reminders enabled','You will receive in-app and browser notifications.');}
+  else if(Notification.permission!=='denied'){
+    Notification.requestPermission().then(p=>{
+      if(p==='granted')showToast('Reminders enabled','Browser notifications are now on.');
+      else showToast('In-app only','Browser notifications blocked. In-app reminders still active.');
+    });
+  }else{showToast('In-app only','Browser notifications blocked. In-app reminders still active.');}
+}
+
+initDate();
+renderNN();
+renderBlocks();
+renderTodos();
+updateProg();
+</script>
+</body>
+</html>
